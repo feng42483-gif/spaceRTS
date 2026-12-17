@@ -1,3 +1,16 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+/export_templates/
+export_credentials.cfg
+
+# Temporary files and local secrets
+*.tmp
+*.bak
+*~
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.keystore
