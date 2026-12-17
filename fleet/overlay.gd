@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 	readout.text = "SELECTED   %02d      /      UNITS   %02d      /      %d FPS" % [
 		selected.size(), units.size(), Engine.get_frames_per_second()]
 	for ship in centers.keys():
-		if not ship.moving:
+		if ship.move_marker() == null:
 			centers.erase(ship)
 	queue_redraw()
 
@@ -46,8 +46,9 @@ func _draw() -> void:
 				drawn[center] = true
 	if slots.button_pressed:
 		for ship in units:
-			if ship.moving and camera.is_position_in_frustum(ship.destination):
-				var p := camera.unproject_position(ship.destination)
+			var marker = ship.move_marker()
+			if marker != null and camera.is_position_in_frustum(marker):
+				var p := camera.unproject_position(marker)
 				draw_line(p - Vector2(6, 0), p + Vector2(6, 0), CYAN, 2.0)
 				draw_line(p - Vector2(0, 6), p + Vector2(0, 6), CYAN, 2.0)
 	if box.has_area():

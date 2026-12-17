@@ -32,6 +32,10 @@ func _ready() -> void:
 	overlay.camera = rig.camera
 	overlay.units = units
 	overlay.selected = selection.selected
+	_spawn_fleets()
+
+
+func _spawn_fleets() -> void:
 	for slot in Formation.slots(player_count, Vector3(0, 0, 5), spacing):
 		spawn_ship(Ship.Team.PLAYER, slot)
 	if enemy_count > 0:

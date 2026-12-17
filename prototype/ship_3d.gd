@@ -1,7 +1,7 @@
 extends Node3D
 
-enum Team { PLAYER, ENEMY }
-enum Order { MOVE, STOP }
+enum Team { PLAYER, ENEMY, NEUTRAL }
+enum Order { MOVE, STOP, NONE }
 
 @export var team := Team.PLAYER
 @export var flight_height := 0.0
@@ -28,10 +28,18 @@ func execute(order: Order, point := Vector3.ZERO) -> void:
 
 
 func move_to(point: Vector3) -> void:
+	_steer_to(point)
+
+
+func _steer_to(point: Vector3) -> void:
 	destination = Vector3(point.x, flight_height, point.z)
 	moving = global_position.distance_squared_to(destination) > 0.000001
 	if not moving:
-		stop()
+		heading = global_rotation.y
+
+
+func move_marker() -> Variant:
+	return destination if moving else null
 
 
 func stop() -> void:

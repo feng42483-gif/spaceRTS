@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://prototype/ship_3d.tscn" id="1"]
+[ext_resource type="Script" path="res://combat/combat_ship.gd" id="2"]
+[ext_resource type="Resource" path="res://combat/frigate.tres" id="3"]
+
+[node name="Frigate" instance=ExtResource("1")]
+script = ExtResource("2")
+stats = ExtResource("3")
