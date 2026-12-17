@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Sandbox = preload("res://prototype/sandbox.gd")
+const Sandbox = preload("res://archive/single_3d/sandbox.gd")
 var scene: Sandbox
 var failures := 0
 
@@ -32,7 +32,7 @@ func physical_key(code: Key, down: bool) -> void:
 
 
 func run() -> void:
-	scene = load("res://prototype/sandbox.tscn").instantiate()
+	scene = load("res://archive/single_3d/sandbox.tscn").instantiate()
 	scene.get_node("Ship").flight_height = 1.5
 	root.add_child(scene)
 	await physics_frame

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="spaceRTS"
-run/main_scene="res://movement_sandbox.tscn"
+run/main_scene="res://archive/single_2d/movement_sandbox.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 

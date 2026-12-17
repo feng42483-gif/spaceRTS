@@ -1,7 +1,7 @@
 extends SceneTree
 
-const Battle = preload("res://combat/fleet_combat.gd")
-const SCENE = preload("res://combat/fleet_combat.tscn")
+const Battle = preload("res://sandboxes/combat/fleet_combat.gd")
+const SCENE = preload("res://sandboxes/combat/fleet_combat.tscn")
 const Team = CombatShip.Team
 const State = CombatShip.State
 const Mode = CombatShip.Mode
