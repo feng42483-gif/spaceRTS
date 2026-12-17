@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://movement_sandbox.gd" id="1_scene"]
+[ext_resource type="Script" path="res://ship.gd" id="2_ship"]
+
+[sub_resource type="CircleShape2D" id="Circle_ship"]
+radius = 9.0
+
+[node name="MovementSandbox" type="Node2D"]
+script = ExtResource("1_scene")
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.035, 0.065, 0.12, 1)
+
+[node name="Ship" type="CharacterBody2D" parent="."]
+position = Vector2(576, 324)
+motion_mode = 1
+script = ExtResource("2_ship")
+
+[node name="Hull" type="Polygon2D" parent="Ship"]
+color = Color(0.32, 0.91, 1, 1)
+polygon = PackedVector2Array(22, 0, -13, -12, -13, 12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ship"]
+shape = SubResource("Circle_ship")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="HUD"]
+offset_left = 22.0
+offset_top = 18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.91, 1, 1)
+theme_override_font_sizes/font_size = 18
