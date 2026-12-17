@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fleet/fleet.gd" id="1"]
+[ext_resource type="Script" path="res://prototype/camera_rig.gd" id="2"]
+[ext_resource type="Script" path="res://prototype/backdrop.gd" id="3"]
+[ext_resource type="Script" path="res://fleet/overlay.gd" id="4"]
+
+[sub_resource type="Environment" id="Space"]
+background_mode = 1
+background_color = Color(0.015, 0.028, 0.064, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.54, 0.7, 0.95, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Enemy"]
+albedo_color = Color(1, 0.14, 0.09, 1)
+emission_enabled = true
+emission = Color(0.48, 0.035, 0.015, 1)
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.025, 0.064, 0.11, 0.94)
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+border_width_left = 3
+border_color = Color(0.17, 0.88, 1, 1)
+
+[node name="Fleet" type="Node3D"]
+script = ExtResource("1")
+enemy_material = SubResource("Enemy")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Space")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.96, -0.6, 0)
+light_energy = 1.35
+
+[node name="CameraRig" type="Node3D" parent="."]
+rotation = Vector3(0, -0.24, 0)
+script = ExtResource("2")
+tilt = 50.0
+arrow_pan = true
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 68.944, 57.851)
+rotation = Vector3(-0.872665, 0, 0)
+projection = 1
+current = true
+size = 40.0
+
+[node name="Backdrop" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Grid" type="MeshInstance3D" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Stars" type="MeshInstance3D" parent="Backdrop"]
+cast_shadow = 0
+
+[node name="Ships" type="Node3D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Overlay" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 22.0
+offset_top = 20.0
+mouse_force_pass_scroll_events = false
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Readout" type="Label" parent="HUD/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Tools" type="HBoxContainer" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -299.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = 60.0
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="Targets" type="Button" parent="HUD/Tools"]
+custom_minimum_size = Vector2(130, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_force_pass_scroll_events = false
+toggle_mode = true
+button_pressed = true
+text = "T    Target"
+
+[node name="Slots" type="Button" parent="HUD/Tools"]
+custom_minimum_size = Vector2(130, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_force_pass_scroll_events = false
+toggle_mode = true
+button_pressed = true
+text = "F    Slots"
+
+[node name="Controls" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -46.0
+offset_bottom = -18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.77, 0.87, 1, 1)
+text = "LMB   Select / Drag     Shift   Add / Toggle     RMB   Move     S   Stop          Arrows / MMB   Pan     Q E   Rotate     Wheel   Zoom"
