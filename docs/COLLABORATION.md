@@ -22,7 +22,7 @@
 
 在 `E:\godot test` 下，`space-rts` 保留原开发检出，`space-rts-codex` 供 Codex，`space-rts-gemini` 供 Gemini。先用 `git worktree list` 核对实际分支。隔离用于防误写，不提供文件访问权限隔离。
 
-Antigravity 桌面端打开对应项目。首次配置用 **New Project → Add Folder**，只选 `E:\godot test\space-rts-gemini`，创建后用 **This Computer**，如询问模式选 **Local**。已准备好工作树，无需再建一层。检查项目的 Customizations 中是否有根目录 `AGENTS.md`。缺失时先明确让它读取该文件。登录、信任与付费选择由所有者处理。
+Antigravity 桌面端打开对应项目。本机 2.42.0 通过 **Create New Project → New Project** 打开文件夹选择器。若界面显示 **Add Folder**，用该按钮。只选 `E:\godot test\space-rts-gemini`，创建后用 **This Computer**，如询问模式选 **Local**。已准备好工作树，无需再建一层。在 **Settings → Projects → space-rts-gemini → Rules** 检查根目录 `AGENTS.md`。缺失时先明确让它读取该文件。登录、信任与付费选择由所有者处理。
 
 根据 Google 的 [项目与 CLI 说明](https://antigravity.google/docs/getting-started/) 和 [规则发现说明](https://antigravity.google/docs/rules/)，复用根目录规则。无需复制 GEMINI.md 或配置全局规则。桌面端与独立 CLI `agy` 分开核实。不要把辅助进程当作调用接口。
 
