@@ -2,7 +2,9 @@
 
 ## 从哪里开始
 
-Stage 07 人工验收中。用 Godot 4.8 打开 [战术沙盒](sandboxes/tactics/fleet_tactics.tscn)，按 F6。第 01 组已选中一艘蓝舰，右键红舰开始指定攻击。F5 仍进入 2D 单舰沙盒。
+Stage 07 已由项目所有者人工验收通过（2026-12-19）。Stage 08 尚未开始实现，下一步开发恒星基地、领土占领和基础经济，参见[开发路线图与 Stage 08 验收清单](docs/ROADMAP.md)。此阶段验收通过不等于稳定发行。
+
+用 Godot 4.8 打开 [战术沙盒](sandboxes/tactics/fleet_tactics.tscn)，按 F6。第 01 组已选中一艘蓝舰，右键红舰开始指定攻击。F5 仍进入 2D 单舰沙盒。
 
 | 目录 | 内容 |
 | --- | --- |
