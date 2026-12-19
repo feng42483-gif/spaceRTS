@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Sandbox = preload("res://movement_sandbox.gd")
+const Sandbox = preload("res://archive/single_2d/movement_sandbox.gd")
 var sandbox: Sandbox
 var failures := 0
 
@@ -24,7 +24,7 @@ func right_click(point: Vector2) -> void:
 
 
 func run() -> void:
-	sandbox = load("res://movement_sandbox.tscn").instantiate()
+	sandbox = load("res://archive/single_2d/movement_sandbox.tscn").instantiate()
 	root.add_child(sandbox)
 	var ship := sandbox.ship
 	# physics_frame 在节点物理回调前发出，先同步到一步的起点。

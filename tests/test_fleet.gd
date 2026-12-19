@@ -1,8 +1,8 @@
 extends SceneTree
 
-const Fleet = preload("res://fleet/fleet.gd")
-const Ship = preload("res://prototype/ship_3d.gd")
-const Formation = preload("res://fleet/formation.gd")
+const Fleet = preload("res://sandboxes/fleet/fleet.gd")
+const Ship = preload("res://game/ships/ship_3d.gd")
+const Formation = preload("res://game/fleet/formation.gd")
 var scene: Fleet
 var failures := 0
 
@@ -59,7 +59,7 @@ func key(code: Key, down := true) -> void:
 
 
 func run() -> void:
-	scene = load("res://fleet/fleet.tscn").instantiate()
+	scene = load("res://sandboxes/fleet/fleet.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
@@ -166,7 +166,15 @@ func run() -> void:
 	move_to(goal)
 	await physics_frame
 	selected.reverse()
+	# 原来的 Z=2 与两艘静止船冲突。先检查保留受阻目标，再改令到空旷阵位。
 	goal = Vector3(-4, 0, 2)
+	move_to(goal)
+	var reserved := b.destination
+	for i in 150:
+		await physics_frame
+	check(b.moving and b.destination == reserved and b.global_position != reserved
+		and b.motion.phase == Ship.Steering.Phase.BLOCKED, "occupied goal waits without losing order")
+	goal = Vector3(-4, 0, -9)
 	move_to(goal)
 	check(a.destination.x < b.destination.x and (a.destination + b.destination).distance_to(2 * goal) < 0.001,
 		"retarget reversed selection")
@@ -197,7 +205,7 @@ func run() -> void:
 
 
 func verify_arrival(count: int) -> void:
-	var fleet: Fleet = load("res://fleet/fleet.tscn").instantiate()
+	var fleet: Fleet = load("res://sandboxes/fleet/fleet.tscn").instantiate()
 	fleet.player_count = count
 	fleet.enemy_count = 0
 	root.add_child(fleet)
@@ -205,7 +213,10 @@ func verify_arrival(count: int) -> void:
 	fleet.command_move(fleet.rig.camera.unproject_position(Vector3(2, 0, 5)))
 	await physics_frame
 	var level := true
-	for i in 20:
+	# 2/v + 加速损失 v/(2a) + 减速区额外时间 R/v，另留两步离散取整。
+	var stats := fleet.units[0].stats
+	var deadline := (2.0 + stats.slowdown_radius) / stats.speed + stats.speed / (2 * stats.acceleration)
+	for i in ceili(deadline * Engine.physics_ticks_per_second) + 2:
 		await physics_frame
 		for ship in fleet.units:
 			level = level and ship.global_position.y == 0

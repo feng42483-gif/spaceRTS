@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ships/ship_3d.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Alloy"]
+albedo_color = Color(0.7, 0.86, 0.97, 1)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.08, 0.21, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ion"]
+shading_mode = 0
+albedo_color = Color(0.1, 0.95, 1, 1)
+
+[sub_resource type="PrismMesh" id="Hull"]
+material = SubResource("Alloy")
+size = Vector3(2.4, 4.4, 0.5)
+
+[sub_resource type="BoxMesh" id="Pod"]
+material = SubResource("Dark")
+size = Vector3(0.48, 0.62, 2.3)
+
+[sub_resource type="BoxMesh" id="Engine"]
+material = SubResource("Ion")
+size = Vector3(0.34, 0.35, 0.25)
+
+[sub_resource type="BoxMesh" id="Bridge"]
+material = SubResource("Dark")
+size = Vector3(0.6, 0.4, 1.9)
+
+[node name="Ship" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Hull" type="MeshInstance3D" parent="Model"]
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Hull")
+
+[node name="Bridge" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.32, 0.42)
+mesh = SubResource("Bridge")
+
+[node name="Canopy" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.51, 0.1)
+scale = Vector3(1, 0.35, 3)
+mesh = SubResource("Engine")
+
+[node name="Pod0" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.91, 0.03, 1.02)
+mesh = SubResource("Pod")
+
+[node name="Thruster0" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.91, 0.03, 2.22)
+mesh = SubResource("Engine")
+
+[node name="Pod1" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.91, 0.03, 1.02)
+mesh = SubResource("Pod")
+
+[node name="Thruster1" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.91, 0.03, 2.22)
+mesh = SubResource("Engine")

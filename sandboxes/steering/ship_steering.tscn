@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://sandboxes/combat/fleet_combat.tscn" id="1"]
+[ext_resource type="Script" path="res://sandboxes/steering/ship_steering.gd" id="2"]
+
+[node name="ShipSteeringSandbox" instance=ExtResource("1")]
+script = ExtResource("2")
