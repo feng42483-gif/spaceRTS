@@ -7,6 +7,10 @@ const PRESETS := [1, 5, 20, 50]
 @export var enemy_mode := CombatShip.Mode.AGGRESSIVE
 @export_range(5.0, 80.0) var front_gap := 16.0
 var serial := 0
+var aiming := false:
+	set(value):
+		aiming = value
+		(overlay as CombatOverlay).aiming = value
 
 
 func _spawn_fleets() -> void:
@@ -43,6 +47,7 @@ func spawn_ship(team: Ship.Team, point: Vector3) -> Ship:
 
 
 func restart(count := 0) -> void:
+	aiming = false
 	cancel_selection()
 	if count > 0:
 		player_count = count
@@ -53,7 +58,41 @@ func restart(count := 0) -> void:
 	_spawn_fleets()
 
 
+func _pick_enemy(pixel: Vector2) -> CombatTarget:
+	var best := maxf(7.0, pick_radius * overlay.pixels_per_unit())
+	var picked: CombatTarget
+	for other: CombatTarget in ships.get_children():
+		if other.team != Ship.Team.ENEMY or not other.is_alive() \
+				or not rig.camera.is_position_in_frustum(other.global_position):
+			continue
+		var distance := rig.camera.unproject_position(other.global_position).distance_to(pixel)
+		if distance <= best:
+			picked = other
+			best = distance
+	return picked
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_X:
+				cancel_selection()
+				aiming = not aiming and not selection.selected.is_empty()
+				return
+			KEY_ESCAPE, KEY_S, KEY_P, KEY_A, KEY_H:
+				aiming = false
+	if event is InputEventMouseButton and event.pressed and not rig.dragging and not selecting:
+		if aiming and event.button_index == MOUSE_BUTTON_LEFT:
+			aiming = false
+			_command_position(event.position, Ship.Order.ATTACK_MOVE)
+			return
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			aiming = false
+			var enemy := _pick_enemy(event.position)
+			if enemy:
+				Formation.issue(selection.selected, Ship.Team.PLAYER, Ship.Order.ATTACK,
+					Vector3.ZERO, spacing, enemy)
+				return
 	super(event)
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return

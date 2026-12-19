@@ -1,19 +1,18 @@
 extends RefCounted
 
-const Ship = preload("res://game/ships/ship_3d.gd")
 const CELL_SIZE := 10.0
 
 # 只记录当前场景见过的最大半径，允许移除后保守多查，清场时归零。
 var max_radius := 0.0
 var _cells: Dictionary[Vector2i, Array] = {}
-var _membership: Dictionary[Ship, Vector2i] = {}
+var _membership: Dictionary[CombatTarget, Vector2i] = {}
 
 
 func _cell(point: Vector3) -> Vector2i:
 	return Vector2i(floori(point.x / CELL_SIZE), floori(point.z / CELL_SIZE))
 
 
-func update(ship: Ship) -> void:
+func update(ship: CombatTarget) -> void:
 	var key := _cell(ship.global_position)
 	var radius := maxf(ship.stats.collision_radius, ship.stats.separation_radius)
 	max_radius = maxf(max_radius, radius)
@@ -28,7 +27,7 @@ func update(ship: Ship) -> void:
 	_membership[ship] = key
 
 
-func remove(ship: Ship) -> void:
+func remove(ship: CombatTarget) -> void:
 	if not _membership.has(ship):
 		return
 	var key := _membership[ship]
@@ -40,9 +39,9 @@ func remove(ship: Ship) -> void:
 		max_radius = 0.0
 
 
-# 只返回感知圆内的其他舰船，网格边界以外的格子无需访问。
-func scan(observer: Ship, radius: float) -> Array[Ship]:
-	var nearby: Array[Ship] = []
+# 舰船与静态目标共用 XZ 索引。阵营与攻击许可由战斗层判断。
+func scan(observer: CombatTarget, radius: float) -> Array[CombatTarget]:
+	var nearby: Array[CombatTarget] = []
 	var center := observer.global_position
 	var low := _cell(center - Vector3.ONE * radius)
 	var high := _cell(center + Vector3.ONE * radius)
@@ -51,7 +50,7 @@ func scan(observer: Ship, radius: float) -> Array[Ship]:
 			var key := Vector2i(x, z)
 			if not _cells.has(key):
 				continue
-			for ship: Ship in _cells[key]:
+			for ship: CombatTarget in _cells[key]:
 				if ship == observer or ship.is_queued_for_deletion():
 					continue
 				var offset := ship.global_position - center

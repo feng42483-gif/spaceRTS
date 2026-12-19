@@ -61,6 +61,9 @@ func spawn_ship(team: Ship.Team, point: Vector3) -> Ship:
 
 
 func _on_ship_exit(ship: Node) -> void:
+	# 静态靶标只登记到空间网格，不属于可选舰队。
+	if not ship is Ship:
+		return
 	selection.selected.erase(ship)
 	units.erase(ship)
 	overlay.centers.erase(ship)
@@ -135,12 +138,20 @@ func update_box(pixel: Vector2) -> void:
 
 
 func command_move(pixel: Vector2) -> void:
+	_command_position(pixel, Ship.Order.MOVE)
+
+
+func _command_position(pixel: Vector2, command: Ship.Order) -> void:
 	var selected := selection.selected
 	if selected.is_empty():
 		return
 	var center = rig.project_to_plane(pixel, selected[0].flight_height)
 	if center == null:
 		return
-	Formation.issue(selected, Ship.Team.PLAYER, Ship.Order.MOVE, center, spacing)
-	for ship in selected:
+	_issue_position(command, center)
+
+
+func _issue_position(command: Ship.Order, center: Vector3) -> void:
+	Formation.issue(selection.selected, Ship.Team.PLAYER, command, center, spacing)
+	for ship in selection.selected:
 		overlay.centers[ship] = center

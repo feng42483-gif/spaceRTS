@@ -11,6 +11,9 @@ var paused := false
 var debug := true
 var show_grid := false
 var case_name := ""
+var case_group := "STEERING"
+var aiming := false
+var dummy: CombatTarget
 const DESIRED := Color("86f0ae")
 const ACTUAL := Color("64cfff")
 const SEPARATE := Color("ff897a")
@@ -48,10 +51,12 @@ func _process(delta: float) -> void:
 		_setup, blue, red, Engine.get_frames_per_second()]
 	banner.text = "PAUSED" if paused else ""
 	if not case_name.is_empty():
-		readout.text = "STEERING      %s       /       %d ships       %d FPS" % [
-			case_name, units.size(), Engine.get_frames_per_second()]
+		readout.text = "%s      %s       /       %d ships       %d FPS" % [
+			case_group, case_name, units.size(), Engine.get_frames_per_second()]
 	elif blue == 0 or red == 0:
 		banner.text = ("BLUE" if blue > 0 else "RED") + " WINS    /    R  Restart"
+	if aiming:
+		banner.text = "ATTACK MOVE   /   Click destination"
 	telemetry.get_parent().visible = debug
 	if not debug:
 		return
@@ -67,12 +72,14 @@ func _process(delta: float) -> void:
 	_refresh = 0.08
 	var enemy := unit.target
 	var command: String = Ship.Order.keys()[unit.order]
-	if unit.order == Ship.Order.MOVE:
-		command += "  %.1f, %.1f" % [unit.goal.x, unit.goal.z]
+	var lock := "FREE"
+	if enemy:
+		lock = "PLAYER" if unit.order == Ship.Order.ATTACK else "AUTO"
+	var slot := _xz(unit.goal) if unit.move_marker() != null else "—"
 	telemetry.text = ("%s     /     %d selected\n%s     %d / %d HP\nOrder     %s\nMode     %s\n" +
-		"Target    %s\nScan      %.1f     Gun   %.1f\nLast       %s") % [
+		"Target    %s   /   %s\nGoal       %s\nOrder change    %s\nScan      %.1f     Gun   %.1f\nLast       %s") % [
 		unit.name, selected.size(), CombatShip.State.keys()[unit.state], unit.hp, unit.stats.max_hp,
-		command, CombatShip.Mode.keys()[unit.mode], enemy.name if enemy else "—",
+		command, CombatShip.Mode.keys()[unit.mode], enemy.name if enemy else "—", lock, slot, unit.order_reason,
 		unit.stats.sensor_range, unit.stats.weapon_range, unit.reason]
 	var m := unit.motion
 	var goal := _xz(unit.destination) if unit.moving else "—"
@@ -135,6 +142,10 @@ func _draw() -> void:
 		_arrow(unit.global_position, unit.motion.separation, SEPARATE, 0.75)
 		_arrow(unit.global_position, unit.motion.avoidance, EVADE, 0.75)
 	super()
+	if targets.button_pressed:
+		_draw_orders()
+	if is_instance_valid(dummy) and dummy.is_alive():
+		_health(dummy, RED, scale_factor)
 	for shot in _shots:
 		var start := camera.unproject_position(shot.from)
 		var end := camera.unproject_position(shot.to)
@@ -143,13 +154,36 @@ func _draw() -> void:
 		draw_line(start, end, Color(color, opacity * 0.38), 6, true)
 		draw_line(start, end, Color(color, opacity), 2, true)
 		draw_circle(end, 6.0 * opacity, Color.WHITE)
-	var width := clampf(scale_factor * 2.8, 13, 48)
 	for ship: CombatShip in units:
 		if camera.is_position_in_frustum(ship.global_position):
-			var p := camera.unproject_position(ship.global_position)
-			p -= Vector2(width / 2, scale_factor * 2.05 + 6)
 			var color := CYAN if ship.team == Ship.Team.PLAYER else RED
 			if ship.team == Ship.Team.NEUTRAL:
 				color = Color.SILVER
-			draw_rect(Rect2(p - Vector2.ONE, Vector2(width + 2, 5)), INK)
-			draw_rect(Rect2(p, Vector2(width * ship.hp / ship.stats.max_hp, 3)), color)
+			_health(ship, color, scale_factor)
+
+
+func _health(unit: CombatTarget, color: Color, scale_factor: float) -> void:
+	var width := clampf(scale_factor * 2.8, 13, 48)
+	var p := camera.unproject_position(unit.global_position) - Vector2(width / 2, scale_factor * 2.05 + 6)
+	draw_rect(Rect2(p - Vector2.ONE, Vector2(width + 2, 5)), INK)
+	draw_rect(Rect2(p, Vector2(width * unit.hp / unit.stats.max_hp, 3)), color)
+
+
+func _draw_orders() -> void:
+	var marked := {}
+	var compact := pixels_per_unit() < 9
+	for ship: CombatShip in selected:
+		if ship.order == Ship.Order.ATTACK_MOVE:
+			if not compact or ship == selected[0]:
+				var direction := ship.goal - ship.global_position
+				_arrow(ship.global_position, direction.limit_length(5.0), DESIRED, 1.0)
+			if camera.is_position_in_frustum(ship.goal):
+				draw_circle(camera.unproject_position(ship.goal), 4 if compact else 9, DESIRED, false, 1.5, true)
+		elif ship.order == Ship.Order.ATTACK:
+			var focus := ship.target
+			if focus and not marked.has(focus) and camera.is_position_in_frustum(focus.global_position):
+				marked[focus] = true
+				var p := camera.unproject_position(focus.global_position)
+				var radius := maxf(14, pixels_per_unit() * 2.6)
+				for i in 4:
+					draw_arc(p, radius, i * PI / 2 + 0.25, (i + 1) * PI / 2 - 0.25, 16, RED, 3, true)

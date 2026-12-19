@@ -1,21 +1,16 @@
-extends Node3D
+extends CombatTarget
 
-const Grid = preload("res://game/movement/spatial_grid.gd")
 const Steering = preload("res://game/movement/steering.gd")
-enum Team { PLAYER, ENEMY, NEUTRAL }
-enum Order { MOVE, STOP, NONE }
+enum Order { MOVE, STOP, NONE, ATTACK, ATTACK_MOVE }
 
-@export var team := Team.PLAYER
 @export var flight_height := 0.0
 @export_range(0.1, 80.0) var speed := 8.0
 @export_range(1.0, 720.0) var turn_degrees := 220.0
-@export var stats: ShipStats
 
 var destination: Vector3
 var moving := false
 var heading := 0.0
 var motion := Steering.new()
-var _grid: Grid
 var _locked := false
 var _indexed_at: Vector3
 var _idle_tick := 0
@@ -30,27 +25,19 @@ func _ready() -> void:
 		stats = ShipStats.new()
 		stats.speed = speed
 		stats.turn_degrees = turn_degrees
+	super()
 	global_position.y = flight_height
 	destination = global_position
 	heading = global_rotation.y
 
 
 func join_grid(grid: Grid) -> void:
-	if _grid and _grid != grid:
-		_grid.remove(self)
-	_grid = grid
-	grid.update(self)
+	super(grid)
 	_indexed_at = global_position
 	_idle_tick = get_index() % 6
 
 
-func _exit_tree() -> void:
-	if _grid:
-		_grid.remove(self)
-		_grid = null
-
-
-func execute(order: Order, point := Vector3.ZERO) -> void:
+func execute(order: Order, point := Vector3.ZERO, _focus: CombatTarget = null) -> void:
 	match order:
 		Order.MOVE:
 			move_to(point)

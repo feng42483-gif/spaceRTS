@@ -24,7 +24,7 @@ static func slots(count: int, center: Vector3, spacing: float) -> Array[Vector3]
 
 # 先按世界 Z 分行，再对每行按 X 排序，避免选择顺序反转时整队交叉。
 static func issue(units: Array[Ship], team: Ship.Team, order: Ship.Order,
-		center := Vector3.ZERO, spacing := 5.6) -> void:
+		center := Vector3.ZERO, spacing := 5.6, focus: CombatTarget = null) -> void:
 	var ships: Array[Ship] = []
 	var seen := {}
 	var minimum := 0.1
@@ -35,11 +35,11 @@ static func issue(units: Array[Ship], team: Ship.Team, order: Ship.Order,
 			var radius := maxf(ship.stats.collision_radius, ship.stats.separation_radius)
 			minimum = maxf(minimum, radius * 2.0 + 0.1)
 			seen[ship] = true
-	if order == Ship.Order.STOP:
+	if order == Ship.Order.STOP or order == Ship.Order.ATTACK:
 		for ship in ships:
-			ship.execute(order)
+			ship.execute(order, Vector3.ZERO, focus)
 		return
-	if ships.is_empty():
+	if ships.is_empty() or order not in [Ship.Order.MOVE, Ship.Order.ATTACK_MOVE] or not center.is_finite():
 		return
 	ships.sort_custom(func(a: Ship, b: Ship):
 		if a.global_position.z == b.global_position.z:

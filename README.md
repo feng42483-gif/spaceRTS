@@ -2,15 +2,16 @@
 
 ## 从哪里开始
 
-当前阶段为 Stage 06。调试运动时打开 [转向沙盒](sandboxes/steering/ship_steering.tscn) 按 F6，观察实战时打开 [战斗沙盒](sandboxes/combat/fleet_combat.tscn)。F5 保留 2D 单舰入口。
+Stage 07 待人工验收。用 Godot 4.8 打开 [战术沙盒](sandboxes/tactics/fleet_tactics.tscn)，按 F6。第 01 组已选中一艘蓝舰，右键红舰开始指定攻击。F5 仍进入 2D 单舰沙盒。
 
 | 目录 | 内容 |
 | --- | --- |
 | game/ships | 舰体模型、移动执行、战斗 AI、舰种参数和护卫舰资源 |
+| game/combat | 可攻击目标、目标生命周期、感知与追击边界 |
 | game/movement | 转向、分离、局部避让、空间网格 |
 | game/fleet | 舰队选择与阵位分配 |
 | game/world | 正交相机、背景和星空 |
-| sandboxes | 舰队、战斗和转向场景及各自的控制脚本和 HUD。转向继承战斗，战斗继承舰队 |
+| sandboxes | 舰队、战斗、转向和战术场景。战术与转向分别继承战斗，战斗继承舰队 |
 | archive | 早期 2D、3D 单舰演示，保留用于回归和学习。3D 演示使用当前的共享船体 |
 | tests | 功能回归脚本，性能基准放在 tests/benchmarks |
 | docs | 各阶段教学、调参与实测记录 |
@@ -21,11 +22,27 @@
 
 | 场景 | 操作 |
 | --- | --- |
+| [战术沙盒](sandboxes/tactics/fleet_tactics.tscn) | F6，按 [ 和 ] 换 12 组用例，R 重放，空格暂停，D 详情，G 网格 |
 | [Ship Steering Sandbox](sandboxes/steering/ship_steering.tscn) | F6，默认迎面对驶。按 [ 和 ] 换 16 组场景，R 重放，空格暂停，D 详情，G 网格 |
 | [舰队战斗沙盒](sandboxes/combat/fleet_combat.tscn) | F6，默认 5 对 5 自主交战。空格暂停，数字 1–4 切换规模，R 重开 |
 | [舰队沙盒](sandboxes/fleet/fleet.tscn) | 双击场景后按 F6，默认 20 艘玩家舰和 5 艘红色敌舰 |
 | [3D 单舰原型](archive/single_3d/sandbox.tscn) | F6，WASD 平移，Q/E 旋转，中键拖动，滚轮缩放，右键移动，空格停止 |
 | [原 2D 单舰](archive/single_2d/movement_sandbox.tscn) | F5 仍启动此场景，右键移动，S 停止 |
+
+## Stage 07 · 舰队战术指令
+
+战术、战斗与转向场景共用下列输入。项目没有自定义 Input Map，战斗脚本已将 A 绑定为主动模式，故攻击移动使用 **X 后左键**。原舰队场景仍只支持 MOVE、STOP。
+
+| 操作 | 预期 |
+| --- | --- |
+| 左键点选、拖框、Shift 增减 | 只选蓝舰。右键空地按阵位 MOVE，交战中改令优先撤离到站 |
+| 右键敌方舰或红色方块 | ATTACK 锁定该对象，红色分段环标记。进入射程停船，目标失效时解除任务 |
+| X 后左键点位置 | ATTACK_MOVE 前进、接敌、恢复原阵位。绿色圆和箭头表示阵位与方向，远景只画首舰箭头。Esc 或再按 X 取消瞄准 |
+| S | 停船、停转、停火，扫描不会自行解除。新有效指令或明确切换模式解除 |
+| P / A / H | 被动、主动、坚守。显式攻击任务临时允许接敌，结束后沿用所选模式 |
+| D / G / T / F | 详情和调试绘图、网格、命令标记、阵位十字。空格暂停时仍可选舰和改令 |
+
+按 [战术系统与 12 组人工验收指南](docs/TACTICS.md) 检查锁定、追击边界、攻击移动、静态靶标与快速改令。详见[自动化结果与已知问题](docs/TACTICS_RESULTS.md)。
 
 ## Stage 06 · 转向与局部避让
 
@@ -80,12 +97,14 @@ $godot = "$HOME\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_co
 & $godot --headless --path . --quit-after 10 res://sandboxes/fleet/fleet.tscn
 & $godot --headless --path . --quit-after 10 res://sandboxes/combat/fleet_combat.tscn
 & $godot --headless --path . --quit-after 10 res://sandboxes/steering/ship_steering.tscn
+& $godot --headless --path . --quit-after 10 res://sandboxes/tactics/fleet_tactics.tscn
 & $godot --headless --path . --script tests/test_movement.gd
 & $godot --headless --path . --script tests/test_xz.gd
 & $godot --headless --path . --script tests/test_fleet.gd
 & $godot --headless --path . --fixed-fps 60 --script tests/test_combat.gd
 
 & $godot --headless --path . --fixed-fps 60 --script tests/test_steering.gd
+& $godot --headless --path . --fixed-fps 60 --script tests/test_tactics.gd
 
 # 在渲染窗口复测输入和性能。基准测试不能加 --headless。
 & $godot --path . --resolution 1152x648 --max-fps 120 --script tests/test_fleet.gd
@@ -94,6 +113,8 @@ $godot = "$HOME\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_co
 & $godot --path . --resolution 1152x648 --disable-vsync --script tests/benchmarks/benchmark_combat.gd
 & $godot --path . --resolution 1152x648 --disable-vsync --script tests/benchmarks/benchmark_combat.gd -- --reinforced
 & $godot --path . --resolution 1152x648 --fixed-fps 60 --script tests/test_steering.gd
+& $godot --path . --resolution 1152x648 --fixed-fps 60 --script tests/test_tactics.gd
+& $godot --path . --resolution 1152x648 --disable-vsync --script tests/benchmarks/benchmark_tactics.gd -- --capture
 # 省略 -- --stress 时只跑 10 至 200 艘。不要给基准加 --fixed-fps。
 & $godot --path . --resolution 1152x648 --disable-vsync --script tests/benchmarks/benchmark_steering.gd -- --stress
 ```

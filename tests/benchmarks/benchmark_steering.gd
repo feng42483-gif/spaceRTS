@@ -12,7 +12,7 @@ const DIAMETER := 3.4
 class TimedGrid extends "res://game/movement/spatial_grid.gd":
 	var query_us := 0
 	var local_us := 0
-	func scan(observer: Ship, radius: float) -> Array[Ship]:
+	func scan(observer: CombatTarget, radius: float) -> Array[CombatTarget]:
 		var start := Time.get_ticks_usec()
 		var result := super(observer, radius)
 		var elapsed := Time.get_ticks_usec() - start
@@ -23,7 +23,7 @@ class TimedGrid extends "res://game/movement/spatial_grid.gd":
 
 class TimedShip extends CombatShip:
 	static var decision_us := 0
-	func _choose_target() -> CombatShip:
+	func _choose_target() -> CombatTarget:
 		var start := Time.get_ticks_usec()
 		var choice := super()
 		decision_us += Time.get_ticks_usec() - start

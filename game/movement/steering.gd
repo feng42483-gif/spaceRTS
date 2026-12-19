@@ -62,7 +62,9 @@ func solve(ship: Ship, nearby: Array, delta: float, pinned: bool) -> Vector3:
 	var push := Vector3.ZERO
 	_slide = maxf(0.0, _slide - delta)
 	var across := Vector3(-desired.z, 0, desired.x).normalized()
-	for other: Ship in nearby:
+	for other: CombatTarget in nearby:
+		var mobile := other as Ship
+		var stationary := not mobile or not mobile.moving
 		var p := other.global_position - ship.global_position
 		p.y = 0
 		var d := p.length()
@@ -78,7 +80,7 @@ func solve(ship: Ship, nearby: Array, delta: float, pinned: bool) -> Vector3:
 		if not ship.moving or pinned:
 			continue
 		# 最后一段若整条线段都有足够的硬净空，可穿入软间距并精确停靠。
-		if not other.moving and distance <= safe and (offset - p).length() >= hull:
+		if stationary and distance <= safe and (offset - p).length() >= hull:
 			var closest := offset * clampf(p.dot(offset) / maxf(0.000001, offset.length_squared()), 0, 1)
 			if (p - closest).length_squared() >= hull * hull:
 				continue
@@ -86,7 +88,7 @@ func solve(ship: Ship, nearby: Array, delta: float, pinned: bool) -> Vector3:
 			var pressure := clampf((safe - d) / maxf(0.01, safe - hull), 0, 1)
 			separation -= normal * pressure * ship.speed * 0.5
 		# 目标被静止舰占用时保留命令，等它让开，避免无限绕圈。
-		if not other.moving and (offset - p).length() < hull:
+		if stationary and (offset - p).length() < hull:
 			if ship._flexible_goal():
 				# 战斗航点可沿邻舰侧面滑开。保持同一侧一小段时间，避免左右试探。
 				if _slide <= 0.0:
@@ -97,7 +99,7 @@ func solve(ship: Ship, nearby: Array, delta: float, pinned: bool) -> Vector3:
 			continue
 		if d < 0.001 or d > stats.avoidance_radius or stats.avoidance_weight <= 0:
 			continue
-		var relative := desired - other.motion.actual
+		var relative := desired - (mobile.motion.actual if mobile else Vector3.ZERO)
 		var closing := relative.length()
 		if closing < 0.01:
 			continue
@@ -116,7 +118,7 @@ func solve(ship: Ship, nearby: Array, delta: float, pinned: bool) -> Vector3:
 		var turn := _side if _obstacle == id else (-signf(miss) if absf(miss) > 0.12 else 1.0)
 		var angle := asin(minf(margin / d, 1.0)) + turn * asin(clampf(miss / d, -1, 1))
 		var tangent := forward * cos(angle) + lateral * (turn * sin(angle))
-		var share := 0.55 if other.moving else 1.0
+		var share := 1.0 if stationary else 0.55
 		avoidance = (tangent - forward) * closing * share * stats.avoidance_weight
 		threat = id
 		chosen_side = turn
@@ -162,7 +164,7 @@ func _limit_contact(ship: Ship, nearby: Array, delta: float) -> Vector3:
 	var stats := ship.stats
 	var result := velocity
 	# 向内速度上限由剩余净空决定。即使完全刹停也不强推 STOP / 坚守舰。
-	for other: Ship in nearby:
+	for other: CombatTarget in nearby:
 		var p := other.global_position - ship.global_position
 		p.y = 0
 		var hull := stats.collision_radius + other.stats.collision_radius
@@ -175,5 +177,5 @@ func _limit_contact(ship: Ship, nearby: Array, delta: float) -> Vector3:
 	return result.limit_length(ship.speed)
 
 
-func _tie(a: Ship, b: Ship) -> Vector3:
+func _tie(a: Ship, b: CombatTarget) -> Vector3:
 	return Vector3.RIGHT if a.get_index() < b.get_index() else Vector3.LEFT

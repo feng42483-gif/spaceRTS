@@ -22,4 +22,5 @@ extends Resource
 @export_range(1, 10000) var damage := 12
 @export_range(0.05, 30.0, 0.05, "suffix:s") var cooldown := 0.8
 @export_range(0.0, 200.0) var chase_limit := 24.0
+@export_range(0.0, 500.0) var attack_chase_limit := 80.0
 @export_range(0.5, 30.0, 0.5, "suffix:Hz") var decision_hz := 5.0
