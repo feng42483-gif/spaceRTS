@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-19 · Stage 06.5 — Multi-Agent Development Infrastructure · 未发布
+
+- 更新 Codex 与 Gemini 的共享规则，增加[代码地图](docs/ARCHITECTURE.md)、[项目状态](docs/PROJECT_STATE.md)、[路线](docs/ROADMAP.md)、[任务与交接](docs/TASKS.md)、[回归清单](docs/TEST_PLAN.md)及[工作树协作与恢复说明](docs/COLLABORATION.md)。
+- [问题表](docs/KNOWN_ISSUES.md)保留拥堵抽搐供首轮优化。游戏、场景、测试与项目设置未变。实际验收范围见[交接记录](docs/HANDOFF.md)。
+
 ## 2026-12-18 · 未发布
 
 ### 目录整理

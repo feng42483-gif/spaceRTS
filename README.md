@@ -2,7 +2,9 @@
 
 ## 从哪里开始
 
-当前阶段为 Stage 06。调试运动时打开 [转向沙盒](sandboxes/steering/ship_steering.tscn) 按 F6，观察实战时打开 [战斗沙盒](sandboxes/combat/fleet_combat.tscn)。F5 保留 2D 单舰入口。
+游戏基线为 Stage 06。Stage 06.5 只建设协作基础设施，进度见[项目状态](docs/PROJECT_STATE.md)。开发前先看[共享规则](AGENTS.md)、[任务表](docs/TASKS.md)和[交接](docs/HANDOFF.md)。[协作指南](docs/COLLABORATION.md)含 Antigravity 指令和恢复步骤。
+
+调试运动时打开 [转向沙盒](sandboxes/steering/ship_steering.tscn) 按 F6，观察实战时打开 [战斗沙盒](sandboxes/combat/fleet_combat.tscn)。F5 保留 2D 单舰入口。
 
 | 目录 | 内容 |
 | --- | --- |
