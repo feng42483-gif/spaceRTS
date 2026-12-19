@@ -26,7 +26,13 @@ Antigravity 桌面端打开对应项目。本机 2.42.0 通过 **Create New Proj
 
 根据 Google 的 [项目与 CLI 说明](https://antigravity.google/docs/getting-started/) 和 [规则发现说明](https://antigravity.google/docs/rules/)，复用根目录规则。无需复制 GEMINI.md 或配置全局规则。桌面端与独立 CLI `agy` 分开核实。不要把辅助进程当作调用接口。
 
-## 只读试运行
+## Gemini 网页版交接
+
+无需 Antigravity。由所有者决定是否向 Google 分享代码。打开 [Gemini](https://gemini.google.com/)，附加经检查的任务文本快照，要求按其中 S065-02 指令审查。也可按 [Google 导入说明](https://support.google.com/gemini/answer/14903178?hl=zh-Hans) 选择代码文件夹或指定开发分支。不要上传整个本地工作树、缓存或凭据。
+
+交接时注明提交哈希。导入后代码[不会自动同步](https://support.google.com/gemini/answer/16176929?hl=zh-Hans)，不要把旧报告当作新版本结论。将报告原文交给 Codex 对照同一提交核验。后续开发任务可让 Gemini 给出补丁建议，由 Codex 在独立分支审查、落地和回归。网页对话不直接写本机工作树。
+
+## Antigravity 只读试运行
 
 在 Gemini 工作树的对话中发送下列指令，报告交给 Codex 执行 S065-03。若模型、路径、费用或权限不符，先停止。
 
